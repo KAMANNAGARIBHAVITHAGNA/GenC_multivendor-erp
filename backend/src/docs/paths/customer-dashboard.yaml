@@ -1,0 +1,116 @@
+paths:
+  /customer-dashboard/{customerId}:
+    get:
+      tags:
+        - Customers
+      summary: Get Customer Dashboard Summary
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /customer-dashboard/data/preview:
+    post:
+      tags:
+        - Customers
+      summary: Preview Customer Data Import
+      description: Upload an Excel file to preview data mapping before importing.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /customer-dashboard/data/import:
+    post:
+      tags:
+        - Customers
+      summary: Confirm Customer Data Import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /customer-dashboard/{customerId}/images:
+    post:
+      tags:
+        - Customers
+      summary: Upload Customer Image/Attachment
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/customer-dashboard/sync:
+    post:
+      summary: Execute Customer Data Sync from Pending Queue
+      tags: [Customer Dashboard]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                storeId:
+                  type: string
+                  format: uuid
+              required:
+                - storeId
+      responses:
+        '200':
+          description: Customer data synced successfully
+        '403':
+          description: Forbidden (Registration Payment not cleared)
+        '404':
+          description: Store not found

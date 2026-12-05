@@ -1,0 +1,56 @@
+paths:
+  /outstanding:
+    get:
+      tags:
+        - Customers
+      summary: Get all Customer Outstandings
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/customerId'
+        - $ref: '#/components/parameters/storeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /outstanding/{id}:
+    get:
+      tags:
+        - Customers
+      summary: Get Customer Outstanding by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /outstanding/customer/{customerId}/store/{storeId}:
+    get:
+      tags:
+        - Customers
+      summary: Get Outstanding by Customer and Store
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'

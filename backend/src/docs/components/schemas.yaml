@@ -1,0 +1,329 @@
+components:
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+    PaginatedResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            meta:
+              type: object
+              properties:
+                total:
+                  type: integer
+                page:
+                  type: integer
+                limit:
+                  type: integer
+                totalPages:
+                  type: integer
+            data:
+              type: array
+              items:
+                type: object
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: 'Error message details'
+
+    Vendor:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        contactPerson: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        address: { type: string }
+        city: { type: string }
+        state: { type: string }
+        pincode: { type: string }
+        gstNumber: { type: string }
+        panNumber: { type: string }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Store:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        vendorId: { type: string, format: uuid }
+        name: { type: string }
+        address: { type: string }
+        city: { type: string }
+        state: { type: string }
+        pincode: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        registrationPaymentStatus: { type: string, enum: [PENDING, PAID] }
+        registrationPaymentDate: { type: string, format: date-time, nullable: true }
+        isSyncEnabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Category:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        parentId: { type: string, format: uuid }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Brand:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Manufacturer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Product:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        brandId: { type: string, format: uuid }
+        manufacturerId: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        sku: { type: string }
+        slug: { type: string }
+        eanCode: { type: string }
+        packForm: { type: string }
+        packSize: { type: string }
+        hsnCode: { type: string }
+        gstPercentage: { type: number }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVideo'
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ProductImage:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        fileName: { type: string }
+        fileUrl: { type: string }
+        isPrimary: { type: boolean }
+        displayOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ProductVideo:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        fileName: { type: string }
+        videoUrl: { type: string }
+        displayOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Inventory:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        quantity: { type: integer }
+        minimumStock: { type: integer }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    InventoryTransaction:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        inventoryId: { type: string, format: uuid }
+        transactionType: { type: string, enum: [IN, OUT, RETURN, DAMAGE, ADJUSTMENT] }
+        quantity: { type: integer }
+        previousQuantity: { type: integer }
+        newQuantity: { type: integer }
+        reason: { type: string }
+        remarks: { type: string }
+        createdBy: { type: string }
+        source: { type: string, enum: [MANUAL, ORDER, PURCHASE, RETURN, ADJUSTMENT, SYSTEM] }
+        reference: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Pricing:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        mrp: { type: number }
+        sellingPrice: { type: number }
+        effectiveFrom: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Customer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        customerCode: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        address: { type: string }
+        city: { type: string }
+        state: { type: string }
+        pincode: { type: string }
+        creditLimit: { type: number }
+        type: { type: string, enum: [RETAIL, WHOLESALE] }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        userId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CustomerAttachment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        fileName: { type: string }
+        fileUrl: { type: string }
+        fileType: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CustomerOutstanding:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        totalOutstanding: { type: number }
+        totalPaid: { type: number }
+        lastPaymentAmount: { type: number }
+        lastPaymentDate: { type: string, format: date-time }
+        creditLimitUsed: { type: number }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DELETED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Order:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderNumber: { type: string }
+        storeId: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        subtotal: { type: number }
+        discount: { type: number }
+        tax: { type: number }
+        totalAmount: { type: number }
+        paymentMethod: { type: string, enum: [CASH, CREDIT, UPI, CARD, NET_BANKING, OTHER] }
+        paymentStatus: { type: string, enum: [UNPAID, PARTIAL, PAID, FAILED, REFUNDED] }
+        orderStatus:
+          {
+            type: string,
+            enum: [PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED, RETURNED],
+          }
+        remarks: { type: string }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    OrderItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        quantity: { type: integer }
+        unitPrice: { type: number }
+        discount: { type: number }
+        tax: { type: number }
+        total: { type: number }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Payment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        paymentNumber: { type: string }
+        customerId: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        customerOutstandingId: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        amount: { type: number }
+        paymentMethod: { type: string, enum: [CASH, CREDIT, UPI, CARD, NET_BANKING, OTHER] }
+        referenceNumber: { type: string }
+        remarks: { type: string }
+        receivedBy: { type: string }
+        status: { type: string, enum: [PENDING, SUCCESS, FAILED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalVendors: { type: integer }
+        totalStores: { type: integer }
+        totalProducts: { type: integer }
+        totalCustomers: { type: integer }
+        todayOrders: { type: integer }
+        todaySales: { type: number }
+        todayPayments: { type: number }
+        totalOutstanding: { type: number }
+        lowStockProducts: { type: integer }
+
+    ReportResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data:
+          type: array
+          items:
+            type: object

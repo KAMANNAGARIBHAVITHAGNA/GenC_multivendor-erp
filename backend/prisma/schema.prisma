@@ -1,0 +1,706 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  VENDOR_MANAGER
+  STORE_MANAGER
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+enum RegistrationPaymentStatus {
+  PENDING
+  PAID
+}
+
+enum SyncStatus {
+  PENDING
+  PROCESSING
+  SYNCED
+  FAILED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+  CREDIT
+  CREDIT_CARD
+  OUTSTANDING
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum TransactionType {
+  IN
+  OUT
+  RETURN
+  DAMAGE
+  ADJUSTMENT
+}
+
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum StoreStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum BrandStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum ManufacturerStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+  DISCONTINUED
+  DELETED
+}
+
+enum InventoryStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  passwordHash String
+  role         Role    @default(CUSTOMER)
+  firstName    String
+  lastName     String
+  isActive     Boolean @default(true)
+
+  // Relations
+  vendorId String?
+  vendor   Vendor? @relation(fields: [vendorId], references: [id])
+
+  storeId String?
+  store   Store?  @relation(fields: [storeId], references: [id])
+
+  customer Customer? // 1-to-1 relation
+
+  refreshTokens RefreshToken[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Support Module Relations
+  supportTickets        SupportTicket[]
+  assignedTickets       SupportTicket[]        @relation("AssignedTickets")
+  supportMessagesSent   SupportTicketMessage[]
+  supportHistoryActions SupportTicketHistory[]
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([token])
+  @@index([userId])
+}
+
+model Vendor {
+  id        String       @id @default(uuid())
+  name      String
+  email     String       @unique
+  phone     String       @unique
+  gstNumber String?      @unique
+  address   String
+  city      String
+  state     String
+  pincode   String
+  status    VendorStatus @default(ACTIVE)
+
+  stores Store[]
+  users  User[] // VENDOR_MANAGERs
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CustomerAttachment {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  fileName   String
+  fileUrl    String
+  fileType   String
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
+
+model Store {
+  id       String      @id @default(uuid())
+  vendorId String
+  vendor   Vendor      @relation(fields: [vendorId], references: [id])
+  name     String
+  code     String      @unique
+  email    String      @unique
+  phone    String      @unique
+  address  String
+  city     String
+  state    String
+  pincode  String
+  status   StoreStatus @default(ACTIVE)
+
+  registrationPaymentStatus RegistrationPaymentStatus @default(PENDING)
+  registrationPaymentDate   DateTime?
+  isSyncEnabled             Boolean                   @default(false)
+
+  users               User[] // STORE_MANAGERs
+  products            Product[]
+  inventory           Inventory[]
+  pricing             Pricing[]
+  orders              Order[]
+  customerOutstanding CustomerOutstanding[]
+  payments            Payment[]
+  customerSyncQueue   CustomerSyncQueue[]
+  customerSyncHistory CustomerSyncHistory[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  supportTickets SupportTicket[]
+
+  @@index([vendorId])
+}
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+}
+
+model Customer {
+  id               String         @id @default(uuid())
+  customerCode     String         @unique
+  name             String
+  phone            String         @unique
+  email            String?        @unique
+  address          String?
+  permanentAddress String?
+  city             String?
+  state            String?
+  pincode          String?
+  creditLimit      Float          @default(0.0)
+  type             CustomerType   @default(RETAIL)
+  status           CustomerStatus @default(ACTIVE)
+  lastBilledDate   DateTime?
+  isLinkedFinance  Boolean        @default(false)
+  financeName      String?
+
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id])
+
+  orders       Order[]
+  outstandings CustomerOutstanding[]
+  payments     Payment[]
+  attachments  CustomerAttachment[]
+  trustProfile BuyerTrustProfile?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String         @id @default(uuid())
+  name        String
+  description String?
+  parentId    String?
+  parent      Category?      @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[]     @relation("CategoryHierarchy")
+  status      CategoryStatus @default(ACTIVE)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@index([name])
+}
+
+model Brand {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  status      BrandStatus @default(ACTIVE)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Manufacturer {
+  id          String             @id @default(uuid())
+  name        String
+  description String?
+  status      ManufacturerStatus @default(ACTIVE)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Product {
+  id             String @id @default(uuid())
+  categoryId     String
+  brandId        String
+  manufacturerId String
+
+  name          String
+  description   String?
+  sku           String        @unique
+  productCode   String?       @unique
+  slug          String        @unique
+  eanCode       String        @unique
+  packForm      String
+  packSize      String
+  hsnCode       String
+  gstPercentage Float
+  status        ProductStatus @default(ACTIVE)
+
+  category     Category     @relation(fields: [categoryId], references: [id])
+  brand        Brand        @relation(fields: [brandId], references: [id])
+  manufacturer Manufacturer @relation(fields: [manufacturerId], references: [id])
+
+  storeId String?
+  store   Store?  @relation(fields: [storeId], references: [id])
+
+  inventory  Inventory[]
+  pricing    Pricing[]
+  images     ProductImage[]
+  videos     ProductVideo[]
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([manufacturerId])
+  @@index([storeId])
+  @@index([name])
+}
+
+model ProductImage {
+  id           String  @id @default(uuid())
+  productId    String
+  product      Product @relation(fields: [productId], references: [id])
+  fileName     String  @default("unknown")
+  url          String
+  isPrimary    Boolean @default(false)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+}
+
+model ProductVideo {
+  id           String  @id @default(uuid())
+  productId    String
+  product      Product @relation(fields: [productId], references: [id])
+  fileName     String
+  videoUrl     String
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+}
+
+enum PricingStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+model Pricing {
+  id            String        @id @default(uuid())
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id])
+  productId     String
+  product       Product       @relation(fields: [productId], references: [id])
+  mrp           Float
+  sellingPrice  Float
+  effectiveFrom DateTime      @default(now())
+  status        PricingStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([storeId, productId])
+  @@index([productId, storeId])
+}
+
+model Inventory {
+  id           String          @id @default(uuid())
+  productId    String
+  product      Product         @relation(fields: [productId], references: [id])
+  storeId      String
+  store        Store           @relation(fields: [storeId], references: [id])
+  quantity     Int             @default(0)
+  minimumStock Int             @default(0)
+  status       InventoryStatus @default(ACTIVE)
+
+  transactions InventoryTransaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([storeId, productId])
+  @@index([productId])
+  @@index([storeId])
+}
+
+enum TransactionSource {
+  MANUAL
+  ORDER
+  PURCHASE
+  RETURN
+  ADJUSTMENT
+  SYSTEM
+}
+
+model InventoryTransaction {
+  id               String            @id @default(uuid())
+  inventoryId      String
+  inventory        Inventory         @relation(fields: [inventoryId], references: [id])
+  transactionType  TransactionType
+  quantity         Int
+  previousQuantity Int               @default(0)
+  newQuantity      Int               @default(0)
+  reason           String?
+  remarks          String?
+  createdBy        String?
+  source           TransactionSource @default(MANUAL)
+  reference        String? // Order ID, manual adjustment note, etc.
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([inventoryId])
+}
+
+model Order {
+  id            String        @id @default(uuid())
+  orderNumber   String        @unique
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id])
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  subtotal      Float
+  discount      Float         @default(0.0)
+  tax           Float         @default(0.0)
+  totalAmount   Float
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(UNPAID)
+  orderStatus   OrderStatus   @default(PENDING)
+  remarks       String?
+  createdBy     String?
+  confirmedAt   DateTime?
+  confirmedBy   String?
+
+  orderItems OrderItem[]
+  payments   Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderNumber])
+  @@index([storeId])
+  @@index([customerId])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+  discount  Float   @default(0.0)
+  tax       Float   @default(0.0)
+  total     Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id                    String              @id @default(uuid())
+  paymentNumber         String              @unique
+  customerId            String
+  customer              Customer            @relation(fields: [customerId], references: [id])
+  storeId               String
+  store                 Store               @relation(fields: [storeId], references: [id])
+  customerOutstandingId String
+  customerOutstanding   CustomerOutstanding @relation(fields: [customerOutstandingId], references: [id])
+  orderId               String?
+  order                 Order?              @relation(fields: [orderId], references: [id])
+  amount                Float
+  paymentMethod         PaymentMethod
+  referenceNumber       String?
+  remarks               String?
+  receivedBy            String?
+
+  status TransactionStatus @default(PENDING) // Keeping this from the existing schema
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([storeId])
+  @@index([customerOutstandingId])
+  @@index([orderId])
+}
+
+enum OutstandingStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+model CustomerOutstanding {
+  id                String            @id @default(uuid())
+  customerId        String
+  customer          Customer          @relation(fields: [customerId], references: [id])
+  storeId           String
+  store             Store             @relation(fields: [storeId], references: [id])
+  totalOutstanding  Float             @default(0.0)
+  totalPaid         Float             @default(0.0)
+  lastPaymentAmount Float             @default(0.0)
+  lastPaymentDate   DateTime?
+  creditLimitUsed   Float             @default(0.0)
+  status            OutstandingStatus @default(ACTIVE)
+  payments          Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([storeId])
+}
+
+model CustomerSyncQueue {
+  id                String     @id @default(uuid())
+  storeId           String
+  store             Store      @relation(fields: [storeId], references: [id])
+  customerCode      String
+  name              String
+  mobileNumber      String
+  creditLimit       Float
+  outstandingAmount Float
+  lastPaymentAmount Float?
+  lastPaymentDate   DateTime?
+  status            SyncStatus @default(PENDING)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
+
+model CustomerSyncHistory {
+  id          String     @id @default(uuid())
+  storeId     String
+  store       Store      @relation(fields: [storeId], references: [id])
+  syncedBy    String?
+  totalRows   Int
+  created     Int        @default(0)
+  updated     Int        @default(0)
+  failed      Int        @default(0)
+  status      SyncStatus
+  startedAt   DateTime
+  completedAt DateTime?
+  remarks     String?
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+enum SupportTicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model SupportTicket {
+  id            String                @id @default(uuid())
+  ticketNumber  String                @unique
+  userId        String
+  user          User                  @relation(fields: [userId], references: [id])
+  storeId       String?
+  store         Store?                @relation(fields: [storeId], references: [id])
+  subject       String
+  description   String
+  priority      SupportTicketPriority @default(MEDIUM)
+  status        SupportTicketStatus   @default(OPEN)
+  assignedTo    String?
+  assignedAdmin User?                 @relation("AssignedTickets", fields: [assignedTo], references: [id])
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  resolvedAt DateTime?
+  closedAt   DateTime?
+
+  messages SupportTicketMessage[]
+  history  SupportTicketHistory[]
+
+  @@index([userId])
+  @@index([storeId])
+  @@index([assignedTo])
+  @@index([status])
+}
+
+model SupportTicketMessage {
+  id       String        @id @default(uuid())
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id])
+  senderId String
+  sender   User          @relation(fields: [senderId], references: [id])
+  message  String
+
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([senderId])
+}
+
+model SupportTicketHistory {
+  id          String               @id @default(uuid())
+  ticketId    String
+  ticket      SupportTicket        @relation(fields: [ticketId], references: [id])
+  action      String
+  oldStatus   SupportTicketStatus?
+  newStatus   SupportTicketStatus?
+  performedBy String
+  user        User                 @relation(fields: [performedBy], references: [id])
+  remarks     String?
+
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+// ──── Buyer Trust / Debt Tracking ────
+
+enum BuyerTrustStatus {
+  GOOD_STANDING
+  WATCH_LIST
+  FLAGGED
+  BLACKLISTED
+}
+
+model BuyerTrustProfile {
+  id                  String           @id @default(uuid())
+  customerId          String           @unique
+  customer            Customer         @relation(fields: [customerId], references: [id])
+  trustStatus         BuyerTrustStatus @default(GOOD_STANDING)
+  totalOutstandingAll Float            @default(0.0)
+  totalPaidAll        Float            @default(0.0)
+  vendorsWithDebt     Int              @default(0)
+  lastStatusChange    DateTime         @default(now())
+  statusChangedBy     String?
+  statusChangeReason  String?
+  gracePeriodDays     Int              @default(30)
+  autoFlagEnabled     Boolean          @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  history BuyerTrustHistory[]
+
+  @@index([trustStatus])
+}
+
+model BuyerTrustHistory {
+  id             String            @id @default(uuid())
+  profileId      String
+  profile        BuyerTrustProfile @relation(fields: [profileId], references: [id])
+  previousStatus BuyerTrustStatus
+  newStatus      BuyerTrustStatus
+  changedBy      String?
+  reason         String?
+  isAutomatic    Boolean           @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([profileId])
+}

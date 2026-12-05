@@ -1,0 +1,55 @@
+paths:
+  /dashboard/summary:
+    get:
+      tags:
+        - Analytics
+      summary: Get Dashboard Summary
+      description: Returns high-level metrics for the entire system.
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /dashboard/sales:
+    get:
+      tags:
+        - Analytics
+      summary: Get Sales Trends
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /dashboard/orders:
+    get:
+      tags:
+        - Analytics
+      summary: Get Order Trends
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /dashboard/payments:
+    get:
+      tags:
+        - Analytics
+      summary: Get Payment Trends
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /dashboard/outstanding:
+    get:
+      tags:
+        - Analytics
+      summary: Get Outstanding Trends
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /dashboard/inventory:
+    get:
+      tags:
+        - Analytics
+      summary: Get Inventory Summary
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'

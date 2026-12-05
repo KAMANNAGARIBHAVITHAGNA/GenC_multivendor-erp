@@ -1,0 +1,104 @@
+paths:
+  /inventory-transactions:
+    get:
+      tags:
+        - Inventory
+      summary: Get all Inventory Transactions
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/storeId'
+        - $ref: '#/components/parameters/productId'
+        - $ref: '#/components/parameters/startDate'
+        - $ref: '#/components/parameters/endDate'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Inventory
+      summary: Create an Inventory Transaction
+      description: Record a stock movement (IN, OUT, ADJUSTMENT, RETURN, DAMAGE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryTransaction'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /inventory-transactions/{id}:
+    get:
+      tags:
+        - Inventory
+      summary: Get Transaction by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /inventory-transactions/product/{productId}:
+    get:
+      tags:
+        - Inventory
+      summary: Get Transactions by Product
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /inventory-transactions/store/{storeId}:
+    get:
+      tags:
+        - Inventory
+      summary: Get Transactions by Store
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /inventory-transactions/inventory/{inventoryId}:
+    get:
+      tags:
+        - Inventory
+      summary: Get Transactions by Inventory ID
+      parameters:
+        - name: inventoryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'

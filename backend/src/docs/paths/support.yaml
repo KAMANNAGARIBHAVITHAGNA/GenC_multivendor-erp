@@ -1,0 +1,259 @@
+
+  /api/v1/support:
+    post:
+      summary: Create a support ticket
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - subject
+                - description
+              properties:
+                subject:
+                  type: string
+                  example: Unable to upload Excel
+                description:
+                  type: string
+                  example: Validation errors on preview screen.
+                priority:
+                  $ref: '#/components/schemas/SupportTicketPriority'
+                storeId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Ticket created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    get:
+      summary: List all support tickets
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            $ref: '#/components/schemas/SupportTicketStatus'
+        - in: query
+          name: priority
+          schema:
+            $ref: '#/components/schemas/SupportTicketPriority'
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/support/my:
+    get:
+      summary: List my support tickets
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/support/summary:
+    get:
+      summary: Get support ticket summary
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          
+  /api/v1/support/{id}:
+    get:
+      summary: Get ticket details
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/support/{id}/messages:
+    post:
+      summary: Reply to a ticket
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - message
+              properties:
+                message:
+                  type: string
+      responses:
+        '201':
+          description: Created
+          
+    get:
+      summary: Get ticket messages
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/support/{id}/status:
+    patch:
+      summary: Update ticket status
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  $ref: '#/components/schemas/SupportTicketStatus'
+                remarks:
+                  type: string
+      responses:
+        '200':
+          description: OK
+        '409':
+          description: Conflict (Invalid transition)
+
+  /api/v1/support/{id}/assign:
+    patch:
+      summary: Assign ticket
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - assignedTo
+              properties:
+                assignedTo:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/support/{id}/priority:
+    patch:
+      summary: Update ticket priority
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - priority
+              properties:
+                priority:
+                  $ref: '#/components/schemas/SupportTicketPriority'
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/support/{id}/history:
+    get:
+      summary: Get ticket history
+      tags:
+        - Help & Support
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK

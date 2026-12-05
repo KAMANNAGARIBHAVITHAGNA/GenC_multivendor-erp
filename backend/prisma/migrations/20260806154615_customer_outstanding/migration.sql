@@ -1,0 +1,8 @@
+-- CreateEnum
+CREATE TYPE "OutstandingStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'DELETED');
+
+-- AlterTable
+ALTER TABLE "CustomerOutstanding" ADD COLUMN     "creditLimitUsed" DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+ADD COLUMN     "lastPaymentAmount" DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+ADD COLUMN     "status" "OutstandingStatus" NOT NULL DEFAULT 'ACTIVE',
+ADD COLUMN     "totalPaid" DOUBLE PRECISION NOT NULL DEFAULT 0.0;

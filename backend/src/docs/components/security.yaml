@@ -1,0 +1,10 @@
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter your JWT Bearer token here. Example `Bearer <your_token>`
+
+security:
+  - BearerAuth: []

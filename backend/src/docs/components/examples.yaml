@@ -1,0 +1,32 @@
+components:
+  examples:
+    UUID:
+      value: '123e4567-e89b-12d3-a456-426614174000'
+    VendorExample:
+      value:
+        id: '123e4567-e89b-12d3-a456-426614174000'
+        name: 'Acme Corp'
+        contactPerson: 'John Doe'
+        email: 'john@acme.com'
+        phone: '+91-9876543210'
+        address: '123 Main St'
+        city: 'Mumbai'
+        state: 'Maharashtra'
+        pincode: '400001'
+        gstNumber: '27AADCB2230M1Z2'
+        panNumber: 'AADCB2230M'
+        status: 'ACTIVE'
+        createdAt: '2026-08-10T10:00:00.000Z'
+        updatedAt: '2026-08-10T10:00:00.000Z'
+    CustomerExample:
+      value:
+        id: '123e4567-e89b-12d3-a456-426614174000'
+        customerCode: 'CUST-1001'
+        name: 'Jane Smith'
+        phone: '+91-8888888888'
+        email: 'jane.smith@example.com'
+        city: 'Delhi'
+        state: 'Delhi'
+        creditLimit: 50000.0
+        type: 'RETAIL'
+        status: 'ACTIVE'

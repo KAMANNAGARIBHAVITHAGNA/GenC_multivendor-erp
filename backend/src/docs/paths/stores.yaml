@@ -1,0 +1,122 @@
+paths:
+  /stores:
+    get:
+      tags:
+        - Masters
+      summary: Get all Stores
+      description: Retrieve a paginated list of stores.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/vendorId'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Masters
+      summary: Create a Store
+      description: Create a new store under a vendor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Store'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /stores/{id}:
+    get:
+      tags:
+        - Masters
+      summary: Get Store by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Masters
+      summary: Update Store
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Store'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Masters
+      summary: Delete Store
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/stores/{id}/registration-payment:
+    patch:
+      summary: Update store registration payment status
+      tags: [Stores]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                registrationPaymentStatus:
+                  type: string
+                  enum: [PENDING, PAID]
+              required:
+                - registrationPaymentStatus
+      responses:
+        '200':
+          description: Registration payment status updated successfully
+        '400':
+          description: Validation error
+        '403':
+          description: Forbidden (Admin only)
+        '404':
+          description: Store not found

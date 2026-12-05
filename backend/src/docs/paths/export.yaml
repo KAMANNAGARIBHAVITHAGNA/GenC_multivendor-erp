@@ -1,0 +1,134 @@
+paths:
+  /export/customers:
+    get:
+      tags:
+        - Export
+      summary: Export Customers
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+  /export/products:
+    get:
+      tags:
+        - Export
+      summary: Export Products
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/inventory:
+    get:
+      tags:
+        - Export
+      summary: Export Inventory
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/pricing:
+    get:
+      tags:
+        - Export
+      summary: Export Pricing
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/orders:
+    get:
+      tags:
+        - Export
+      summary: Export Orders
+      parameters:
+        - $ref: '#/components/parameters/format'
+        - $ref: '#/components/parameters/startDate'
+        - $ref: '#/components/parameters/endDate'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/payments:
+    get:
+      tags:
+        - Export
+      summary: Export Payments
+      parameters:
+        - $ref: '#/components/parameters/format'
+        - $ref: '#/components/parameters/startDate'
+        - $ref: '#/components/parameters/endDate'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/outstanding:
+    get:
+      tags:
+        - Export
+      summary: Export Outstanding
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/sales-report:
+    get:
+      tags:
+        - Export
+      summary: Export Sales Report
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/inventory-report:
+    get:
+      tags:
+        - Export
+      summary: Export Inventory Report
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/payment-report:
+    get:
+      tags:
+        - Export
+      summary: Export Payment Report
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file
+
+  /export/outstanding-report:
+    get:
+      tags:
+        - Export
+      summary: Export Outstanding Report
+      parameters:
+        - $ref: '#/components/parameters/format'
+      responses:
+        '200':
+          description: Returns an Excel or CSV file

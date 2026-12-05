@@ -1,0 +1,106 @@
+components:
+  parameters:
+    page:
+      in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+      description: The page number for pagination.
+    limit:
+      in: query
+      name: limit
+      schema:
+        type: integer
+        default: 50
+      description: The number of items to return per page.
+    search:
+      in: query
+      name: search
+      schema:
+        type: string
+      description: A search term to filter results.
+    sortBy:
+      in: query
+      name: sortBy
+      schema:
+        type: string
+      description: The field to sort the results by.
+    sortOrder:
+      in: query
+      name: sortOrder
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+      description: The order of sorting (asc or desc).
+    status:
+      in: query
+      name: status
+      schema:
+        type: string
+      description: Filter by status (e.g. ACTIVE, INACTIVE).
+    vendorId:
+      in: query
+      name: vendorId
+      schema:
+        type: string
+        format: uuid
+      description: Filter by Vendor ID.
+    storeId:
+      in: query
+      name: storeId
+      schema:
+        type: string
+        format: uuid
+      description: Filter by Store ID.
+    categoryId:
+      in: query
+      name: categoryId
+      schema:
+        type: string
+        format: uuid
+      description: Filter by Category ID.
+    brandId:
+      in: query
+      name: brandId
+      schema:
+        type: string
+        format: uuid
+      description: Filter by Brand ID.
+    productId:
+      in: query
+      name: productId
+      schema:
+        type: string
+        format: uuid
+      description: Filter by Product ID.
+    customerId:
+      in: query
+      name: customerId
+      schema:
+        type: string
+        format: uuid
+      description: Filter by Customer ID.
+    startDate:
+      in: query
+      name: startDate
+      schema:
+        type: string
+        format: date-time
+      description: Filter records starting from this date (ISO 8601).
+    endDate:
+      in: query
+      name: endDate
+      schema:
+        type: string
+        format: date-time
+      description: Filter records up to this date (ISO 8601).
+    format:
+      in: query
+      name: format
+      schema:
+        type: string
+        enum: [xlsx, csv]
+        default: xlsx
+      description: The format to export data in.

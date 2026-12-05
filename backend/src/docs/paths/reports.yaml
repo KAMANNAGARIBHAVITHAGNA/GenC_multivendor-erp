@@ -1,0 +1,107 @@
+paths:
+  /reports/sales:
+    get:
+      tags:
+        - Reports
+      summary: Get Sales Report
+      parameters:
+        - $ref: '#/components/parameters/startDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/storeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/payments:
+    get:
+      tags:
+        - Reports
+      summary: Get Payments Report
+      parameters:
+        - $ref: '#/components/parameters/startDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/storeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/outstanding:
+    get:
+      tags:
+        - Reports
+      summary: Get Outstanding Report
+      parameters:
+        - $ref: '#/components/parameters/storeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/inventory:
+    get:
+      tags:
+        - Reports
+      summary: Get Inventory Report
+      parameters:
+        - $ref: '#/components/parameters/storeId'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/inventory/low-stock:
+    get:
+      tags:
+        - Reports
+      summary: Get Low Stock Report
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/products:
+    get:
+      tags:
+        - Reports
+      summary: Get Products Report
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/stores:
+    get:
+      tags:
+        - Reports
+      summary: Get Stores Report
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/customers/{id}:
+    get:
+      tags:
+        - Reports
+      summary: Get Customer Report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+
+  /reports/pricing/{id}:
+    get:
+      tags:
+        - Reports
+      summary: Get Pricing Report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'

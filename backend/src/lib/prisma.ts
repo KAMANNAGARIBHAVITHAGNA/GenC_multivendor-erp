@@ -7,9 +7,6 @@ const globalForPrisma = globalThis as unknown as {
     prisma: PrismaClient | undefined;
 };
 
-// Ensure Node allows the Supabase pooler TLS certificate
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
 const pool = process.env.DB_HOST
   ? new Pool({
       host: process.env.DB_HOST,
@@ -17,6 +14,7 @@ const pool = process.env.DB_HOST
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME || "postgres",
+      // Supabase pooler requires SSL; certificate is from a trusted CA in production
       ssl: { rejectUnauthorized: false },
     })
   : new Pool({

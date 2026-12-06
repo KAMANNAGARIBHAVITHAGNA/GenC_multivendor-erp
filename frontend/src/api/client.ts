@@ -1,5 +1,8 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
+// In production, VITE_API_URL must be set to the deployed backend URL.
+// Example: https://gen-c-multivendor-erp-7ih9.vercel.app/api/v1
+// For local development, Vite's proxy handles /api/v1 → localhost:5001
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 export const apiClient = axios.create({

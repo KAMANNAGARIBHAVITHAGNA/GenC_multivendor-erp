@@ -4,10 +4,6 @@
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
-      "source": "/api/v1/:path*",
-      "destination": "https://gen-c-multivendor-erp-7ih9.vercel.app/api/v1/:path*"
-    },
-    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

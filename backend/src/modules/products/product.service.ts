@@ -13,11 +13,11 @@ import {
   ProductImportValidatedRow,
 } from './product.types';
 import { processImportPreview } from '../../utils/import.util';
-import { LocalStorageService } from '../../services/storage.service';
+import { createStorageService } from '../../services/storage.service';
 import { logger } from '../../config/logger.config';
 import { prisma } from '../../lib/prisma';
 
-const storageService = new LocalStorageService();
+const storageService = createStorageService('product-images');
 
 const verifyRelations = async (categoryId?: string, brandId?: string, manufacturerId?: string) => {
   if (categoryId) {

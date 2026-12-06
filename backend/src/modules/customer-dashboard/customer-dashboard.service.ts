@@ -2,11 +2,11 @@ import { CustomerType } from '@prisma/client';
 import { AppError } from '../../utils/AppError';
 import * as xlsx from 'xlsx';
 import { ParsedCustomerRecord, ConfirmExcelUploadInput } from './customer-dashboard.types';
-import { LocalStorageService } from '../../services/storage.service';
+import { createStorageService } from '../../services/storage.service';
 import { notificationService } from '../../services/notification/notification.service';
 import { prisma } from '../../lib/prisma';
 
-const storageService = new LocalStorageService('uploads/attachments');
+const storageService = createStorageService('customer-attachments');
 
 export const generateExcelPreview = async (fileBuffer: Buffer, user?: any): Promise<ParsedCustomerRecord[]> => {
   try {
